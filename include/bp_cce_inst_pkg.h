@@ -176,8 +176,7 @@ typedef enum {
   ,e_pushqc_op                           = 0x1   // Push Queue Custom Message
   ,e_popq_op                             = 0x2   // Pop Queue - dequeue the header
   ,e_poph_op                             = 0x3   // Pop Header From Queue - does not pop message
-  // TODO: popd not yet fully supported - will be supported after serdes changes
-  ,e_popd_op                             = 0x4   // Pop Data From Queue
+  ,e_popd_op                             = 0x4   // Pop Data From Queue to GPR (uses popq encoding)
   ,e_specq_op                            = 0x5   // Write or read speculative access bits
   ,e_inv_op                              = 0x8   // Send all Invalidations based on sharers vector
 } bp_cce_inst_minor_op_e;

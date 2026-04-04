@@ -1051,6 +1051,10 @@ Assembler::parseQueue(vector<string> *tokens, int n, parsed_inst_s *parsed_inst)
       }
       break;
     case e_popq_op:
+      if ((tokens->size() != 2) && (tokens->size() != 3)) {
+        printf("Error: popq requires 1 or 2 operands (<src_q> [write_pending])\n");
+        exit(-1);
+      }
       parsed_inst->encoding = e_popq;
       inst->type_u.popq.src_q = parseSrcQueue(tokens->at(1));
       if (tokens->size() == 3) {
@@ -1058,11 +1062,19 @@ Assembler::parseQueue(vector<string> *tokens, int n, parsed_inst_s *parsed_inst)
       }
       break;
     case e_poph_op:
+      if (tokens->size() != 3) {
+        printf("Error: poph requires 2 operands (<src_q> <dst>)\n");
+        exit(-1);
+      }
       parsed_inst->encoding = e_popq;
       inst->type_u.popq.src_q = parseSrcQueue(tokens->at(1));
       inst->type_u.popq.dst = parseOpd(tokens->at(2));
       break;
-    case e_popd_op: // TODO: complete with serdes changes
+    case e_popd_op:
+      if (tokens->size() != 3) {
+        printf("Error: popd requires 2 operands (<src_q> <dst>)\n");
+        exit(-1);
+      }
       parsed_inst->encoding = e_popq;
       inst->type_u.popq.src_q = parseSrcQueue(tokens->at(1));
       inst->type_u.popq.dst = parseOpd(tokens->at(2));
