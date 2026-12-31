@@ -16,7 +16,7 @@ CXXFLAGS=-g -std=c++11 $(COMMON_CFLAGS)
 CXXFLAGS +=-I$(AS_INC_DIR)
 
 LD=g++
-LFLAGS=-g $(COMMON_FLAGS)
+LFLAGS=-g $(COMMON_CFLAGS)
 
 AS_SRC=$(abspath $(wildcard $(AS_SRC_DIR)/*.cc))
 AS_OBJ=$(AS_SRC:.cc=.o)
@@ -25,7 +25,6 @@ AS=bp-as
 ECHO  ?= echo
 CP    ?= cp
 MKDIR ?= mkdir
-SED   ?= sed
 PERL  ?= perl
 RM    ?= rm
 
@@ -57,9 +56,11 @@ as: $(AS)
 
 # Microcode
 
-dirs:
-	$(MKDIR) -p $(ROMS_DIR)
-	$(CP) $(UCODE_SRC_DIR)/* $(ROMS_DIR)/
+dirs: $(UCODE_BUILD_SRC)
+
+$(UCODE_BUILD_SRC): $(ROMS_DIR)/%.S: $(UCODE_SRC_DIR)/%.S
+	$(MKDIR) -p $(@D)
+	$(CP) $< $@
 
 %.addr: %.S
 	$(PYTHON) py/addr.py -i $< > $@
@@ -67,18 +68,19 @@ dirs:
 %.pre: %.S
 	$(CC) -E $(COMMON_CFLAGS) -I$(UCODE_INC_DIR) $< -o $@
 
+# We append 2 words of 1 at the end of the ucode. This sentinel is used by the
+#   loader to determine the end of the binary and know to stop loading without counting
+#   the length of the program.
+UCODE_SENTINEL := 1111111111111111111111111111111111111111111111111111111111111111
+
 %.mem: %.pre $(AS)
 	./$(AS) -p -i $< -o $@
+	printf '%s\n' $(UCODE_SENTINEL) $(UCODE_SENTINEL) >> $@
 
 %.dbg: %.pre $(AS)
 	./$(AS) -d -i $< -o $@
 
-# We append 2 words of 1 at the end of the ucode. This sentinel is used by the
-#   loader to determine the end of the binary and know to stop loading without counting
-#   the length of the program.
 %.bin: %.mem
-	$(SED) -i -e '$$a1111111111111111111111111111111111111111111111111111111111111111' $^
-	$(SED) -i -e '$$a1111111111111111111111111111111111111111111111111111111111111111' $^
 	$(PERL) -ne 'print pack("B64", $$_)' < $^ > $@
 
 bins: dirs $(UCODE_ADDR) $(UCODE_MEM) $(UCODE_BIN)
