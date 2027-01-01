@@ -29,7 +29,7 @@ rdp addr=req
 bfnz handle_pf_ucf pf ucf
 # send speculative memory access, also sets speculative flag
 # assumed state for block is E
-pushq memCmd MEM_CMD_RD addr=req lce=req way=lru spec=1 wp=1
+pushq memFwd MEM_CMD_RD addr=req lce=req way=lru spec=1 wp=1
 # dequeue the request
 popq lceReq wp
 # read the directory and process
@@ -58,7 +58,7 @@ pushq lceCmd ST_WB addr=lru lce=req way=lru
 replacement_poph: poph lceResp r0
 beqi r0 COH_ACK replacement_poph
 bf complete_replacement nwbf
-pushq memCmd MEM_CMD_WR addr=lru lce=req way=lru wp=1 src=lcerespdata
+pushq memFwd MEM_CMD_WR addr=lru lce=req way=lru wp=1 src=lcerespdata
 bi next_coh_state
 complete_replacement: popq lceResp
 
@@ -110,7 +110,7 @@ wds addr=req lce=owner way=owner state=ownerCohSt
 transfer_poph: poph lceResp r0
 beqi r0 COH_ACK transfer_poph
 bf complete_transfer nwbf
-pushq memCmd MEM_CMD_WR addr=lceresp lce=owner way=owner wp=1 src=lcerespdata
+pushq memFwd MEM_CMD_WR addr=lceresp lce=owner way=owner wp=1 src=lcerespdata
 bi ready
 complete_transfer: popq lceResp
 bi ready
@@ -137,10 +137,10 @@ handle_pf_ucf: bf ready pf
 # Uncached Request Routine
 uncached_req: bf uc_coherent rcf
 bf uncached_store rqf
-pushq memCmd MEM_CMD_RD addr=req lce=req
+pushq memFwd MEM_CMD_RD addr=req lce=req
 popq lceReq
 bi ready
-uncached_store: pushq memCmd MEM_CMD_WR addr=req lce=req src=lcereqdata
+uncached_store: pushq memFwd MEM_CMD_WR addr=req lce=req src=lcereqdata
 bi ready
 
 # Uncached request to coherent/cacheable memory
@@ -160,7 +160,7 @@ wds addr=req lce=req way=req state=imm COH_I
 uc_replacement_poph: poph lceResp r0
 beqi r0 COH_ACK uc_replacement_poph
 bf uc_complete_replacement nwbf
-pushq memCmd MEM_CMD_WR addr=lceresp lce=req way=req wp=1 src=lcerespdata
+pushq memFwd MEM_CMD_WR addr=lceresp lce=req way=req wp=1 src=lcerespdata
 bi uc_inv_check
 uc_complete_replacement: popq lceResp
 
@@ -175,15 +175,15 @@ wds addr=req lce=owner way=owner state=imm COH_I
 uc_inv_poph: poph lceResp r0
 beqi r0 COH_ACK uc_inv_poph
 bf uc_complete_inv nwbf
-pushq memCmd MEM_CMD_WR addr=lceresp lce=req way=req wp=1 src=lcerespdata
+pushq memFwd MEM_CMD_WR addr=lceresp lce=req way=req wp=1 src=lcerespdata
 bi uc_mem
 uc_complete_inv: popq lceResp
 
 uc_mem: movgs r7 msgsize
 bf coherent_store rqf
-pushq memCmd MEM_CMD_RD addr=req lce=req wp=1
+pushq memFwd MEM_CMD_RD addr=req lce=req wp=1
 popq lceReq
 bi ready
-coherent_store: pushq memCmd MEM_CMD_WR addr=req lce=req wp=1 src=lcereqdata
+coherent_store: pushq memFwd MEM_CMD_WR addr=req lce=req wp=1 src=lcereqdata
 bi ready
 
