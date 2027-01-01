@@ -168,7 +168,7 @@ typedef enum {
 //    field in MSHR to determine how many packets to dequeue.
 // 3. popq dequeues only the header. We assume that all data has been popped off
 //    either by popd commands, or by the message unit auto-forward mechanism, or by issuing
-//    a pushq command that consumes the data (e.g., an explicit pushq memCmd that consumes an
+//    a pushq command that consumes the data (e.g., an explicit pushq memFwd that consumes an
 //    lceResp containing writeback data). No state is written from the message to the CCE.
 
   ,e_wfq_op                              = 0x0   // Wait for Queue Valid
@@ -396,7 +396,7 @@ typedef enum {
  */
 
 // Source queue one hot
-// order: {lceReq, lceResp, memResp, pending}
+// order: {lceReq, lceResp, memRev, pending}
 typedef enum {
   e_src_q_pending                        = 1
   ,e_src_q_mem_rev                       = 2

@@ -291,7 +291,7 @@ Assembler::parseOpd(string &s) {
     return e_opd_coh_state_default;
 
   // Queue
-  } else if (!s.compare("memresp")) {
+  } else if (!s.compare("memrev") || !s.compare("memresp")) {
     return e_opd_mem_rev_v;
   } else if (!s.compare("lceresp")) {
     return e_opd_lce_resp_v;
@@ -301,11 +301,11 @@ Assembler::parseOpd(string &s) {
     return e_opd_lce_req_v;
   } else if (!s.compare("lceresptype")) {
     return e_opd_lce_resp_type;
-  } else if (!s.compare("memresptype")) {
+  } else if (!s.compare("memrevtype") || !s.compare("memresptype")) {
     return e_opd_mem_rev_type;
   } else if (!s.compare("lcerespdata")) {
     return e_opd_lce_resp_data;
-  } else if (!s.compare("memrespdata")) {
+  } else if (!s.compare("memrevdata") || !s.compare("memrespdata")) {
     return e_opd_mem_rev_data;
   } else if (!s.compare("lcereqdata")) {
     return e_opd_lce_req_data;
@@ -433,7 +433,7 @@ Assembler::parseAddrSel(string &s) {
     return e_mux_sel_addr_lce_req;
   } else if (!s.compare("lceresp")) {
     return e_mux_sel_addr_lce_resp;
-  } else if (!s.compare("memresp")) {
+  } else if (!s.compare("memrev") || !s.compare("memresp")) {
     return e_mux_sel_addr_mem_rev;
   } else if (!s.compare("pending")) {
     return e_mux_sel_addr_pending;
@@ -471,7 +471,7 @@ Assembler::parseLceSel(string &s) {
     return e_mux_sel_lce_lce_req;
   } else if (!s.compare("lceresp")) {
     return e_mux_sel_lce_lce_resp;
-  } else if (!s.compare("memresp")) {
+  } else if (!s.compare("memrev") || !s.compare("memresp")) {
     return e_mux_sel_lce_mem_rev;
   } else if (!s.compare("pending")) {
     return e_mux_sel_lce_pending;
@@ -557,7 +557,7 @@ bp_cce_inst_src_q_sel_e
 Assembler::parseSrcQueue(string &s) {
   if (!s.compare("lcereq")) {
     return e_src_q_sel_lce_req;
-  } else if (!s.compare("memresp")) {
+  } else if (!s.compare("memrev") || !s.compare("memresp")) {
     return e_src_q_sel_mem_rev;
   } else if (!s.compare("pending")) {
     return e_src_q_sel_pending;
@@ -573,7 +573,7 @@ bp_cce_inst_src_q_e
 Assembler::parseSrcQueueOneHot(string &s) {
   if (!s.compare("lcereq")) {
     return e_src_q_lce_req;
-  } else if (!s.compare("memresp")) {
+  } else if (!s.compare("memrev") || !s.compare("memresp")) {
     return e_src_q_mem_rev;
   } else if (!s.compare("pending")) {
     return e_src_q_pending;
@@ -589,7 +589,7 @@ bp_cce_inst_dst_q_sel_e
 Assembler::parseDstQueue(string &s) {
   if (!s.compare("lcecmd")) {
     return e_dst_q_sel_lce_cmd;
-  } else if (!s.compare("memcmd")) {
+  } else if (!s.compare("memfwd") || !s.compare("memcmd")) {
     return e_dst_q_sel_mem_fwd;
   } else {
     printf("Unknown dst queue select operand: %s\n", s.c_str());
@@ -601,7 +601,7 @@ bp_cce_inst_dst_q_e
 Assembler::parseDstQueueOneHot(string &s) {
   if (!s.compare("lcecmd")) {
     return e_dst_q_lce_cmd;
-  } else if (!s.compare("memcmd")) {
+  } else if (!s.compare("memfwd") || !s.compare("memcmd")) {
     return e_dst_q_mem_fwd;
   } else {
     printf("Unknown dst queue onehot operand: %s\n", s.c_str());
