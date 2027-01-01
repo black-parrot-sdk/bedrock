@@ -89,6 +89,10 @@ Assembler::getMinorOp(string &s) {
     return e_blt_op;
   } else if (!s.compare("ble") || !s.compare("bge")) {
     return e_ble_op;
+  } else if (!s.compare("bs")) {
+    return e_bs_op;
+  } else if (!s.compare("bss")) {
+    return e_bss_op;
   } else if (!s.compare("beqi") || !s.compare("bz")) {
     return e_beqi_op;
   } else if (!s.compare("bneqi") || !s.compare("bnz")) {
@@ -742,11 +746,8 @@ Assembler::parseALU(vector<string> *tokens, int n, parsed_inst_s *parsed_inst) {
       inst->type_u.itype.imm = 1;
     }
   } else if (tokens->size() == 4) { // all others
-    parsed_inst->encoding = e_rtype;
     // dst is always last opd
-    inst->type_u.rtype.dst = parseOpd(tokens->at(3));
     // src_a is always first and non-immediate
-    inst->type_u.rtype.src_a = parseOpd(tokens->at(1));
     // rtype
     if (inst->minor_op == e_add_op
         || inst->minor_op == e_sub_op
@@ -756,11 +757,16 @@ Assembler::parseALU(vector<string> *tokens, int n, parsed_inst_s *parsed_inst) {
         || inst->minor_op == e_or_op
         || inst->minor_op == e_xor_op
         ) {
+      parsed_inst->encoding = e_rtype;
+      inst->type_u.rtype.dst = parseOpd(tokens->at(3));
+      inst->type_u.rtype.src_a = parseOpd(tokens->at(1));
       inst->type_u.rtype.src_b = parseOpd(tokens->at(2));
     }
     // itype
     else {
       parsed_inst->encoding = e_itype;
+      inst->type_u.itype.dst = parseOpd(tokens->at(3));
+      inst->type_u.itype.src_a = parseOpd(tokens->at(1));
       inst->type_u.itype.imm = parseImm(tokens->at(2));
     }
   } else {
@@ -877,6 +883,10 @@ Assembler::parseRegData(vector<string> *tokens, int n, parsed_inst_s *parsed_ins
     case e_movip_op:
       parsed_inst->encoding = e_itype;
       if (!(tokens->at(0).compare("ldflagsi"))) {
+        inst->type_u.itype.imm = parseImm(tokens->at(1));
+        inst->type_u.itype.dst = e_opd_flags;
+      }
+      else if (!(tokens->at(0).compare("clf"))) {
         inst->type_u.itype.dst = e_opd_flags;
       }
       else {
